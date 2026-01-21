@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>従業員マスター管理</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .nav-link {
+            display: inline-block;
+            color: white;
+            text-decoration: none;
+            margin-bottom: 20px;
+            padding: 10px 20px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .nav-link:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .header-nav {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .logout-btn {
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            color: #333;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #11998e;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .form-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-item label {
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 8px;
+        }
+
+        .form-item input {
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .form-item input:focus {
+            outline: none;
+            border-color: #11998e;
+        }
+
+        .btn {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(17, 153, 142, 0.4);
+        }
+
+        .btn-danger {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #ee5a5a;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .data-table-container {
+            overflow-x: auto;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.95rem;
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: 14px 12px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .data-table th {
+            background: #f0fff4;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .data-table tbody tr:hover {
+            background: #f8fff8;
+        }
+
+        .data-table input {
+            padding: 8px 10px;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            transition: border-color 0.2s;
+        }
+
+        .data-table input:focus {
+            outline: none;
+            border-color: #11998e;
+            box-shadow: 0 0 0 3px rgba(17, 153, 142, 0.1);
+        }
+
+        .data-table input.name-input {
+            width: 150px;
+        }
+
+        .data-table input.number-input {
+            width: 100px;
+            text-align: right;
+        }
+
+        .row-num {
+            color: #999;
+            font-size: 0.85rem;
+            width: 40px;
+        }
+
+        .action-btn {
+            padding: 8px 14px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+
+        .action-btn.delete {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .action-btn.delete:hover {
+            background: #ee5a5a;
+        }
+
+        .add-row-btn {
+            margin-top: 16px;
+            padding: 12px 20px;
+            background: #f0fff4;
+            border: 2px dashed #11998e;
+            border-radius: 8px;
+            cursor: pointer;
+            color: #11998e;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .add-row-btn:hover {
+            background: #e0ffe8;
+            border-style: solid;
+        }
+
+        .summary-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px;
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            border-radius: 12px;
+            color: white;
+            margin-top: 20px;
+        }
+
+        .summary-bar .label {
+            font-size: 1rem;
+        }
+
+        .summary-bar .value {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .notice {
+            background: #e8f5e9;
+            border: 1px solid #4caf50;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 20px;
+            color: #2e7d32;
+        }
+
+        .notice-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .import-export-section {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.5rem;
+            }
+
+            .card {
+                padding: 16px;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .data-table input.name-input {
+                width: 100px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header-nav">
+            <a href="index.html" class="nav-link">← 給与計算ページへ戻る</a>
+            <button class="nav-link logout-btn" id="logoutBtn">🚪 ログアウト</button>
+        </div>
+        <h1>従業員マスター管理</h1>
+
+        <div class="card">
+            <h2 class="card-title">従業員情報登録</h2>
+
+            <div class="notice">
+                <div class="notice-title">💡 このページについて</div>
+                従業員の基本情報（氏名・時給・交通費）を登録・保存できます。<br>
+                登録したデータは給与計算ページで自動的に読み込まれます。
+            </div>
+
+            <div class="data-table-container">
+                <table class="data-table" id="dataTable">
+                    <thead>
+                        <tr>
+                            <th class="row-num">No.</th>
+                            <th>氏名</th>
+                            <th>時給（円）</th>
+                            <th>月給（円）</th>
+                            <th>日額交通費（円）</th>
+                            <th>月額固定交通費（円）</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                    </tbody>
+                </table>
+            </div>
+            <button class="add-row-btn" id="addRowBtn">+ 従業員を追加</button>
+
+            <div class="summary-bar">
+                <span class="label">登録従業員数</span>
+                <span class="value" id="totalCount">0 名</span>
+            </div>
+
+            <div class="import-export-section">
+                <button class="btn btn-primary" id="saveBtn">💾 保存する</button>
+                <button class="btn btn-secondary" id="exportBtn">📤 CSVエクスポート</button>
+                <button class="btn btn-secondary" id="resetDefaultBtn">🔄 デフォルトに戻す</button>
+                <button class="btn btn-danger" id="clearBtn">🗑️ 全データ削除</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ログインチェック
+        if (sessionStorage.getItem('isLoggedIn') !== 'true') {
+            window.location.href = 'login.html';
+        }
+
+        // 従業員マスターデータ
+        let employeeMaster = [];
+
+        // DOM要素
+        const tableBody = document.getElementById('tableBody');
+        const addRowBtn = document.getElementById('addRowBtn');
+        const saveBtn = document.getElementById('saveBtn');
+        const exportBtn = document.getElementById('exportBtn');
+        const resetDefaultBtn = document.getElementById('resetDefaultBtn');
+        const clearBtn = document.getElementById('clearBtn');
+
+        // 初期化：localStorageからデータを読み込み
+        function init() {
+            const savedData = localStorage.getItem('employeeMaster');
+            if (savedData) {
+                employeeMaster = JSON.parse(savedData);
+            } else {
+                // 初期データ：デフォルト従業員リスト
+                employeeMaster = [
+                    { name: '村中 厚史', hourlyRate: 0, monthlySalary: 260000, dailyTransport: 0, monthlyTransport: 10500 },
+                    { name: '阿部 智美', hourlyRate: 1080, monthlySalary: 0, dailyTransport: 480, monthlyTransport: 0 },
+                    { name: '山下 恵利佳', hourlyRate: 1130, monthlySalary: 0, dailyTransport: 500, monthlyTransport: 0 },
+                    { name: '奈良岡 志央理', hourlyRate: 1080, monthlySalary: 0, dailyTransport: 500, monthlyTransport: 0 },
+                    { name: '鈴木 咲羽', hourlyRate: 1080, monthlySalary: 0, dailyTransport: 980, monthlyTransport: 0 },
+                    { name: '対馬 ゆら', hourlyRate: 1080, monthlySalary: 0, dailyTransport: 500, monthlyTransport: 0 },
+                    { name: '松原 百香', hourlyRate: 1080, monthlySalary: 0, dailyTransport: 500, monthlyTransport: 0 },
+                    { name: '河原 葵', hourlyRate: 1130, monthlySalary: 0, dailyTransport: 500, monthlyTransport: 0 },
+                    { name: '八尾 くるみ', hourlyRate: 1080, monthlySalary: 0, dailyTransport: 420, monthlyTransport: 0 }
+                ];
+                // 初期データを保存
+                localStorage.setItem('employeeMaster', JSON.stringify(employeeMaster));
+            }
+            renderTable();
+        }
+
+        // イベントリスナー
+        addRowBtn.addEventListener('click', addEmptyRow);
+        saveBtn.addEventListener('click', saveData);
+        exportBtn.addEventListener('click', exportCSV);
+        resetDefaultBtn.addEventListener('click', resetToDefault);
+        clearBtn.addEventListener('click', clearAllData);
+
+        // テーブル描画
+        function renderTable() {
+            tableBody.innerHTML = '';
+
+            employeeMaster.forEach((emp, index) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td class="row-num">${index + 1}</td>
+                    <td><input type="text" class="name-input" value="${emp.name || ''}" data-index="${index}" data-field="name" placeholder="氏名"></td>
+                    <td><input type="number" class="number-input" value="${emp.hourlyRate || 0}" data-index="${index}" data-field="hourlyRate" min="0"> 円</td>
+                    <td><input type="number" class="number-input" value="${emp.monthlySalary || 0}" data-index="${index}" data-field="monthlySalary" min="0"> 円</td>
+                    <td><input type="number" class="number-input" value="${emp.dailyTransport || 0}" data-index="${index}" data-field="dailyTransport" min="0"> 円</td>
+                    <td><input type="number" class="number-input" value="${emp.monthlyTransport || 0}" data-index="${index}" data-field="monthlyTransport" min="0"> 円</td>
+                    <td><button class="action-btn delete" data-index="${index}">削除</button></td>
+                `;
+                tableBody.appendChild(row);
+            });
+
+            // イベントリスナーを追加
+            tableBody.querySelectorAll('input').forEach(input => {
+                input.addEventListener('input', handleInputChange);
+            });
+
+            tableBody.querySelectorAll('.delete').forEach(btn => {
+                btn.addEventListener('click', handleDeleteRow);
+            });
+
+            updateSummary();
+        }
+
+        // 入力変更ハンドラ
+        function handleInputChange(e) {
+            const index = parseInt(e.target.dataset.index);
+            const field = e.target.dataset.field;
+            let value = e.target.value;
+
+            if (field !== 'name') {
+                value = parseFloat(value) || 0;
+            }
+
+            employeeMaster[index][field] = value;
+        }
+
+        // 行削除ハンドラ
+        function handleDeleteRow(e) {
+            const index = parseInt(e.target.dataset.index);
+            const name = employeeMaster[index].name || '(名前なし)';
+            if (confirm(`「${name}」を削除しますか？`)) {
+                employeeMaster.splice(index, 1);
+                renderTable();
+            }
+        }
+
+        // 空行追加
+        function addEmptyRow() {
+            employeeMaster.push({
+                name: '',
+                hourlyRate: 0,
+                monthlySalary: 0,
+                dailyTransport: 0,
+                monthlyTransport: 0
+            });
+            renderTable();
+            // 新しい行の名前入力にフォーカス
+            const inputs = tableBody.querySelectorAll('.name-input');
+            if (inputs.length > 0) {
+                inputs[inputs.length - 1].focus();
+            }
+        }
+
+        // サマリー更新
+        function updateSummary() {
+            document.getElementById('totalCount').textContent = `${employeeMaster.length} 名`;
+        }
+
+        // データ保存
+        function saveData() {
+            // 空の名前を持つ行を警告
+            const emptyNames = employeeMaster.filter(emp => !emp.name || emp.name.trim() === '');
+            if (emptyNames.length > 0) {
+                if (!confirm(`氏名が未入力の従業員が${emptyNames.length}名います。このまま保存しますか？`)) {
+                    return;
+                }
+            }
+
+            localStorage.setItem('employeeMaster', JSON.stringify(employeeMaster));
+            alert('✅ 保存しました！\n給与計算ページでこのデータが使用されます。');
+        }
+
+        // CSVエクスポート
+        function exportCSV() {
+            if (employeeMaster.length === 0) {
+                alert('エクスポートするデータがありません。');
+                return;
+            }
+
+            const headers = ['氏名', '時給（円）', '月給（円）', '日額交通費（円）', '月額固定交通費（円）'];
+            const rows = employeeMaster.map(emp => [
+                emp.name || '',
+                emp.hourlyRate || 0,
+                emp.monthlySalary || 0,
+                emp.dailyTransport || 0,
+                emp.monthlyTransport || 0
+            ]);
+
+            const csvContent = [headers, ...rows]
+                .map(row => row.map(cell => `"${cell}"`).join(','))
+                .join('\n');
+
+            const bom = '\uFEFF';
+            const blob = new Blob([bom + csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = '従業員マスター.csv';
+            link.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // 全データ削除
+        function clearAllData() {
+            if (confirm('全ての従業員データを削除しますか？\nこの操作は取り消せません。')) {
+                employeeMaster = [];
+                localStorage.removeItem('employeeMaster');
+                renderTable();
+                alert('全データを削除しました。');
+            }
+        }
+
+        // デフォルトに戻す
+        function resetToDefault() {
+            if (confirm('登録データをデフォルト（初期設定）に戻しますか？\n現在の変更内容は失われます。')) {
+                employeeMaster = [
+                    { name: '村中 厚史', hourlyRate: 0, monthlySalary: 260000, dailyTransport: 0, monthlyTransport: 10500 },
+                    { name: '阿部 智美', hourlyRate: 1080, monthlySalary: 0, dailyTransport: 480, monthlyTransport: 0 },
+                    { name: '山下 恵利佳', hourlyRate: 1130, monthlySalary: 0, dailyTransport: 500, monthlyTransport: 0 },
+                    { name: '奈良岡 志央理', hourlyRate: 1080, monthlySalary: 0, dailyTransport: 500, monthlyTransport: 0 },
+                    { name: '鈴木 咲羽', hourlyRate: 1080, monthlySalary: 0, dailyTransport: 980, monthlyTransport: 0 },
+                    { name: '対馬 ゆら', hourlyRate: 1080, monthlySalary: 0, dailyTransport: 500, monthlyTransport: 0 },
+                    { name: '松原 百香', hourlyRate: 1080, monthlySalary: 0, dailyTransport: 500, monthlyTransport: 0 },
+                    { name: '河原 葵', hourlyRate: 1130, monthlySalary: 0, dailyTransport: 500, monthlyTransport: 0 },
+                    { name: '八尾 くるみ', hourlyRate: 1080, monthlySalary: 0, dailyTransport: 420, monthlyTransport: 0 }
+                ];
+                localStorage.setItem('employeeMaster', JSON.stringify(employeeMaster));
+                renderTable();
+                alert('✅ デフォルトデータに戻しました。');
+            }
+        }
+
+        // ログアウト処理
+        document.getElementById('logoutBtn').addEventListener('click', function() {
+            if (confirm('ログアウトしますか？')) {
+                sessionStorage.removeItem('isLoggedIn');
+                sessionStorage.removeItem('userId');
+                window.location.href = 'login.html';
+            }
+        });
+
+        // 初期化実行
+        init();
+    </script>
+</body>
+</html>
